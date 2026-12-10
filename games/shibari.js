@@ -10,6 +10,7 @@
 //    設定で「最後の人はお題を当てる」にすると、当たった伝言に関わった全員に+1点(言い回し違いはホストかお題を出した人が直せる)。
 //
 // 「同じ文字」の判定は public/games/shibari-rules.js(画面と共通)。
+const { Rotation } = require('./rotation');
 const TOPICS = require('./shibari-topics');
 const R = require('../public/games/shibari-rules.js');
 
@@ -31,7 +32,7 @@ class ShibariGame {
     // 「同じ文字」の数え方(public/games/shibari-rules.js)
     this.fold = { fold: settings.kana !== 'strict', base: settings.marks === 'merge' };
     this.timers = new Set();
-    this.order = [...humanIds]; // ロビーの並び順のまま、次の人へ回す
+    this.order = [...humanIds];
     this.N = this.order.length;
     this.custom = settings.topic === 'custom';
     this.guess = settings.last === 'guess';
@@ -39,10 +40,12 @@ class ShibariGame {
     const max = this.custom ? this.N - 1 : this.N;
     const want = settings.steps === 'all' ? max : Number(settings.steps) || max;
     const L = Math.max(this.guess ? 2 : 1, Math.min(max, want));
-    // ラウンドごとの作業。ラウンド r で i 番目の人は (i - r) 番目の伝言を担当する
+    // ラウンドごとの作業
     this.plan = [...(this.custom ? ['topic'] : []), ...Array(L - (this.guess ? 1 : 0)).fill('desc'), ...(this.guess ? ['guess'] : [])];
     this.D = L - (this.guess ? 1 : 0); // 説明する回数
     this.rounds = this.plan.length;
+    // 誰がどの伝言をいつ担当するか(毎回ランダム。受け取る相手・渡す相手がなるべく毎回変わる)
+    this.rot = new Rotation(this.N, this.rounds);
     this.chains = this.order.map((owner) => ({ owner, entries: [], banned: new Set(), judge: null }));
     if (!this.custom) {
       const pool = [...TOPICS].sort(() => Math.random() - 0.5);
@@ -91,11 +94,16 @@ class ShibariGame {
   kind(r = this.round) {
     return this.plan[r];
   }
-  // ラウンド r で i 番目の人が担当するのは (i - r) 番目の人が始めた伝言
+  // ラウンド r に pid の人が担当する伝言(games/rotation.js の表から引く)
   chainFor(pid, r = this.round) {
-    const i = this.order.indexOf(pid);
-    return (((i - r) % this.N) + this.N) % this.N;
+    return this.rot.chainOf(this.order.indexOf(pid), r);
   }
+  // 自分が今持っている伝言を、次のラウンドに担当する人(最後なら null)
+  nextHolder(pid, r = this.round) {
+    const h = this.rot.holder(this.chainFor(pid, r), r + 1);
+    return h === null ? null : this.order[h];
+  }
+
   // 次の人に見せる伝言(時間切れで空のときは、その前のもの)
   lastText(c) {
     for (let i = c.entries.length - 1; i >= 0; i--) if (c.entries[i].text) return c.entries[i];
@@ -337,7 +345,8 @@ class ShibariGame {
       const i = this.order.indexOf(pid);
       const lastBy = c.entries.length ? c.entries[c.entries.length - 1].by : null;
       v.from = lastBy ? this.name(lastBy) : null;
-      v.to = this.round < this.rounds - 1 ? this.name(this.order[(i + 1) % this.N]) : null;
+      const nx = this.round < this.rounds - 1 ? this.nextHolder(pid) : null;
+      v.to = nx ? this.name(nx) : null;
       v.suggest = k === 'topic' ? this.suggest[pid] : null;
       v.submitted = this.subs[pid] ? this.subs[pid].text : null;
     }

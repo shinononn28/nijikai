@@ -15,6 +15,7 @@ const tasuketsu = require('./tasuketsu');
 const slider = require('./slider');
 const nazuke = require('./nazuke');
 const shibari = require('./shibari');
+const ichiji = require('./ichiji');
 
 const catalog = [
   kaburi,
@@ -22,6 +23,7 @@ const catalog = [
   oekaki,
   dengon,
   shibari,
+  ichiji,
   tasuketsu,
   slider,
   nazuke,

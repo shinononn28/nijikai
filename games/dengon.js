@@ -2,6 +2,7 @@
 // 1. 全員がお題の文を書く
 // 2. 隣から回ってきた文を絵にする → 次の人はその絵を文にする → … を人数分くり返す(全員同時)
 // 3. 最後に1本ずつ、元の文からどう変わっていったかを順番に公開する。気に入った作品には「いいね」
+const { Rotation } = require('./rotation');
 const { NOUNS } = require('./words');
 
 const { paceMs } = require('./pace');
@@ -42,8 +43,10 @@ class DengonGame {
     this.ctx = ctx;
     this.s = settings;
     this.timers = new Set();
-    this.order = [...humanIds]; // ロビーの並び順のまま、次の人へ回す
+    this.order = [...humanIds];
     this.N = this.order.length;
+    // 誰がどの伝言をいつ担当するか(毎回ランダム。受け取る相手・渡す相手がなるべく毎回変わる)
+    this.rot = new Rotation(this.N, this.N);
     this.chains = this.order.map((owner) => ({ owner, entries: [] }));
     this.round = 0;
     this.likes = {}; // "chain-step" → Set(pid)
@@ -72,11 +75,16 @@ class DengonGame {
   kind(r = this.round) {
     return r === 0 ? 'write' : r % 2 === 1 ? 'draw' : 'describe';
   }
-  // ラウンドrで、i番目の人が担当するのは (i - r) 番目の人が始めた伝言
+  // ラウンド r に pid の人が担当する伝言(games/rotation.js の表から引く)
   chainFor(pid, r = this.round) {
-    const i = this.order.indexOf(pid);
-    return (((i - r) % this.N) + this.N) % this.N;
+    return this.rot.chainOf(this.order.indexOf(pid), r);
   }
+  // 自分が今持っている伝言を、次のラウンドに担当する人(最後なら null)
+  nextHolder(pid, r = this.round) {
+    const h = this.rot.holder(this.chainFor(pid, r), r + 1);
+    return h === null ? null : this.order[h];
+  }
+
 
   startRound() {
     this.clearTimers();
@@ -213,7 +221,8 @@ class DengonGame {
       v.task = { kind: k, prev: prev ? (prev.type === 'text' ? { type: 'text', text: prev.text || '(白紙)' } : { type: 'draw', strokes: prev.strokes }) : null };
       const i = this.order.indexOf(pid);
       v.from = prev ? this.name(prev.by) : null;
-      v.to = this.round < this.N - 1 ? this.name(this.order[(i + 1) % this.N]) : null;
+      const nx = this.round < this.N - 1 ? this.nextHolder(pid) : null;
+      v.to = nx ? this.name(nx) : null;
       v.suggest = k === 'write' ? this.suggest[pid] : null;
       v.submitted = !!this.subs[pid];
     }

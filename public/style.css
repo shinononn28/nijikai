@@ -1155,3 +1155,27 @@ th:not(:first-child) { text-align: right; }
 .sb-topic-form input { font-size: 1.05rem; padding: 0.6em 0.8em; border: 2px solid var(--line); border-radius: var(--radius-ctl); background: #fff; color: var(--ink); min-width: 0; }
 @media (max-width: 560px) { .sb-topic-form { grid-template-columns: 1fr; } }
 .sl-exact { color: var(--red); font-size: 0.8rem; }
+
+/* ---------- 一字縛り伝言 ---------- */
+.ij-score { font-weight: 700; color: var(--felt-text); }
+.ij-who { text-align: center; color: var(--felt-muted); }
+.ij-who b { color: var(--felt-text); font-size: 1.1rem; }
+.ij-topic { display: grid; justify-items: center; gap: 0.1rem; text-align: center; }
+.ij-topic b { font-family: var(--font-display); font-weight: 400; font-size: clamp(1.4rem, 5vw, 2rem); }
+.ij-topic small { color: var(--muted); }
+.ij-char-row { display: grid; grid-template-columns: 5.5rem auto auto; gap: 0.5rem; align-items: center; justify-content: start; }
+.ij-char-row input { font-size: 1.8rem; text-align: center; padding: 0.3em 0.2em; border: 2px solid var(--line); border-radius: var(--radius-ctl); background: #fff; color: var(--ink); width: 100%; }
+#ij-ready.is-on { background: var(--good); color: #fff; border-color: var(--good); }
+.ij-banned { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; }
+.ij-mini { display: inline-grid; place-items: center; min-width: 1.8em; height: 1.8em; border-radius: 6px; background: var(--paper); font-weight: 700; font-size: 1.05rem; }
+.ij-tiles { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; }
+.ij-tile { display: grid; justify-items: center; gap: 0.1rem; min-width: 3.6rem; padding: 0.5rem 0.4rem 0.4rem; background: #fff5dc; border: 2px solid #ecd49c; border-radius: 10px; box-shadow: 0 4px 0 rgba(0, 0, 0, 0.12); }
+.ij-tile b { font-family: var(--font-display); font-weight: 400; font-size: 2.4rem; line-height: 1.1; }
+.ij-tile small { font-size: 0.72rem; color: var(--muted); }
+.ij-ans { text-align: center; }
+.ij-ans b { font-size: 1.2rem; }
+.ij-hist { display: grid; gap: 0.8rem; }
+.ij-hist li { display: grid; gap: 0.4rem; padding-bottom: 0.6rem; border-bottom: 1px dashed var(--line); }
+.ij-hist .ij-tiles { justify-content: start; }
+.ij-hist .ij-tile b { font-size: 1.5rem; }
+@media (max-width: 560px) { .ij-char-row { grid-template-columns: 4.5rem 1fr; } .ij-char-row #ij-ready { grid-column: 1 / -1; } }
