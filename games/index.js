@@ -16,12 +16,14 @@ const slider = require('./slider');
 const nazuke = require('./nazuke');
 const shibari = require('./shibari');
 const ichiji = require('./ichiji');
+const bougai = require('./bougai');
 
 const catalog = [
   kaburi,
   kijun,
   oekaki,
   dengon,
+  bougai,
   shibari,
   ichiji,
   tasuketsu,

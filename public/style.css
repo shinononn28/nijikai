@@ -1179,3 +1179,29 @@ th:not(:first-child) { text-align: right; }
 .ij-hist .ij-tiles { justify-content: start; }
 .ij-hist .ij-tile b { font-size: 1.5rem; }
 @media (max-width: 560px) { .ij-char-row { grid-template-columns: 4.5rem 1fr; } .ij-char-row #ij-ready { grid-column: 1 / -1; } }
+
+/* ---------- 妨害お絵描き ---------- */
+.bg { max-width: 900px; }
+.bg-role b { color: var(--felt-text); }
+.bg-roles { text-align: center; color: var(--felt-muted); font-size: 0.9rem; }
+.bg-roles b { color: var(--felt-text); }
+.bg-main { gap: 0.7rem; }
+.bg-main .ok-canvas-wrap { width: min(100%, calc((100dvh - 380px) * 4 / 3)); }
+.bg-main .ok-sizes .btn-quiet { color: var(--muted); }
+.bg-topic { display: grid; justify-items: center; text-align: center; }
+.bg-topic b { font-family: var(--font-display); font-weight: 400; font-size: clamp(1.3rem, 4.5vw, 1.8rem); }
+.bg-topic small { color: var(--muted); }
+.bg-ink { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 0.85rem; }
+.bg-ink-bar { flex: 1; height: 0.8rem; background: var(--paper); border-radius: 999px; overflow: hidden; border: 1px solid var(--line); }
+.bg-ink-bar i { display: block; height: 100%; width: 100%; background: var(--ink); transition: width 0.1s; }
+.bg-ink-bar.is-low i { background: var(--red); }
+.bg-glist { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; padding: 0.3rem 0; }
+.bg-try { background: var(--paper); border-radius: 6px; padding: 0.1rem 0.5rem; font-weight: 700; }
+.bg-try.is-ok { background: #e3f3ea; color: var(--good); }
+.bg-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.bg-pair figure { margin: 0; display: grid; gap: 0.2rem; }
+.bg-pair figcaption { font-size: 0.8rem; font-weight: 700; color: var(--muted); }
+.bg-pair canvas { width: 100%; height: auto; border-radius: 8px; border: 2px solid var(--line); background: #fff; }
+.bg-gallery { display: grid; gap: 1rem; }
+.bg-gcell { display: grid; gap: 0.3rem; padding-bottom: 0.8rem; border-bottom: 1px dashed var(--line); }
+@media (max-width: 560px) { .bg-pair { grid-template-columns: 1fr; } }
